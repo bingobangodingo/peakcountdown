@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Map Resets In...</title>
+<style>
+  :root {
+    --bg: #2e2652;              /* Deep purple backdrop */
+    --card: #3b344f;            /* Slightly lighter for contrast */
+    --text: #ffffff;            /* Crisp white */
+    --label: #d0c8d8;           /* Soft grayish for small text */
+    --accent: #a2775d;          /* Earthy brown accent */
+    --font: 'Press Start 2P', monospace;
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+  }
+  .countdown {
+    background: var(--card);
+    border: 2px solid var(--accent);
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 10px;
+    text-align: center;
+  }
+  h1 {
+    margin: 0 0 4px;
+    font-size: 12px;
+    color: var(--accent);
+  }
+  .grid {
+    display: flex;
+    gap: 4px;
+    justify-content: center;
+  }
+  .unit {
+    background: var(--bg);
+    border: 1px solid var(--accent);
+    border-radius: 3px;
+    padding: 3px 5px;
+  }
+  .num {
+    font-size: 12px;
+    font-weight: bold;
+  }
+  .label {
+    font-size: 7px;
+    color: var(--label);
+    margin-top: 1px;
+  }
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="countdown">
+    <h1>Map Resets In...</h1>
+    <div class="grid">
+      <div class="unit"><div id="d" class="num">0</div><div class="label">D</div></div>
+      <div class="unit"><div id="h" class="num">0</div><div class="label">H</div></div>
+      <div class="unit"><div id="m" class="num">0</div><div class="label">M</div></div>
+      <div class="unit"><div id="s" class="num">0</div><div class="label">S</div></div>
+    </div>
+  </div>
+
+<script>
+const TZ = 'America/New_York', HOUR = 13, MIN = 0, SEC = 0;
+function tzDate(date, tz) {
+  return new Date(date.toLocaleString('en-US', { timeZone: tz }));
+}
+function nextTarget() {
+  const now = new Date(), ny = tzDate(now, TZ);
+  let tgtNY = new Date(ny.getFullYear(), ny.getMonth(), ny.getDate(), HOUR, MIN, SEC);
+  if (ny > tgtNY) tgtNY.setDate(tgtNY.getDate() + 1);
+  const offset = now.getTime() - ny.getTime();
+  return new Date(tgtNY.getTime() + offset);
+}
+let target = nextTarget();
+const d = document.getElementById('d'), h = document.getElementById('h'), m = document.getElementById('m'), s = document.getElementById('s');
+function tick() {
+  const diff = target - new Date();
+  if (diff <= 0) { target = nextTarget(); return; }
+  const sec = Math.floor(diff / 1000);
+  const days = Math.floor(sec / 86400);
+  const hrs = Math.floor((sec % 86400) / 3600);
+  const mins = Math.floor((sec % 3600) / 60);
+  const secs = sec % 60;
+  d.textContent = days;
+  h.textContent = hrs.toString().padStart(2,'0');
+  m.textContent = mins.toString().padStart(2,'0');
+  s.textContent = secs.toString().padStart(2,'0');
+}
+tick(); setInterval(tick, 1000);
+</script>
+</body>
+</html>
